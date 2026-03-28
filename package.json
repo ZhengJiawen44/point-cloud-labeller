@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "benchmark": " npx tsx src/lib/benchmark.ts"
   },
   "dependencies": {
     "three": "^0.183.2",

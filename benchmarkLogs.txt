@@ -1,0 +1,147 @@
+
+
+> my-vue-app@0.0.0 benchmark
+> npx tsx src/lib/benchmark.ts
+
+
+ applyLassoSelection — 10,000 points
+  avg: 2.40ms
+  min: 2.11ms
+  max: 3.10ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 22.11ms
+  min: 21.31ms
+  max: 23.36ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 119.70ms
+  min: 116.06ms
+  max: 123.97ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 282.21ms
+  min: 263.59ms
+  max: 306.13ms
+  runs: 5
+
+
+> my-vue-app@0.0.0 benchmark
+> npx tsx src/lib/benchmark.ts
+
+
+ applyLassoSelection — 10,000 points
+  avg: 1.97ms
+  min: 1.75ms
+  max: 2.74ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 17.62ms
+  min: 17.26ms
+  max: 18.45ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 88.32ms
+  min: 86.99ms
+  max: 93.45ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 182.32ms
+  min: 176.18ms
+  max: 198.30ms
+  runs: 5
+
+
+> my-vue-app@0.0.0 benchmark
+> npx tsx src/lib/benchmark.ts
+
+
+ applyLassoSelection — 10,000 points
+  avg: 2.08ms
+  min: 1.78ms
+  max: 2.96ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 17.80ms
+  min: 17.35ms
+  max: 18.88ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 89.20ms
+  min: 87.77ms
+  max: 91.98ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 178.53ms
+  min: 175.28ms
+  max: 183.64ms
+  runs: 5
+zhengjiawen@fedora ~/pointCloud (master)> 
+
+
+> my-vue-app@0.0.0 benchmark
+> npx tsx src/lib/benchmark.ts
+
+
+ applyLassoSelection — 10,000 points
+  avg: 1.94ms
+  min: 1.73ms
+  max: 2.64ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 17.92ms
+  min: 17.45ms
+  max: 18.42ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 89.58ms
+  min: 88.21ms
+  max: 92.94ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 177.56ms
+  min: 176.98ms
+  max: 178.70ms
+  runs: 5
+
+
+> my-vue-app@0.0.0 benchmark
+> npx tsx src/lib/benchmark.ts
+
+
+ applyLassoSelection — 10,000 points
+  avg: 2.06ms
+  min: 1.75ms
+  max: 2.57ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 17.58ms
+  min: 17.28ms
+  max: 18.43ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 87.29ms
+  min: 86.18ms
+  max: 88.12ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 176.34ms
+  min: 174.59ms
+  max: 177.87ms
+  runs: 5
+zhengjiawen@fedora ~/pointCloud (master)> 

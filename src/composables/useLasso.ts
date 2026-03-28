@@ -58,9 +58,6 @@ export function useLasso(
     if (!lassoToolSelected.value) return;
     const ctx = canvasRef.value?.getContext("2d");
     if (!ctx || !canvasRef.value) return;
-    console.log("pcdViewer:", pcdViewer.value);
-    console.log("pointsRef:", pcdViewer.value?.pointsRef);
-    console.log("cameraRef:", pcdViewer.value?.cameraRef);
 
     const points3D = pcdViewer.value?.pointsRef;
     const camera = pcdViewer.value?.cameraRef;
@@ -69,9 +66,10 @@ export function useLasso(
       applyLassoSelection(points3D, camera, points.value);
     }
 
-    // ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+    ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
     isMouseDown.value = false;
     selectionComplete.value = true;
+    lassoToolSelected.value = false;
   }
 
   function handleCancel() {

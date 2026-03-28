@@ -27,7 +27,7 @@ onMounted(async () => {
   let points: THREE.Points;
 
   try {
-    points = await loader.loadAsync("/0000.pcd");
+    points = await loader.loadAsync("/kitti_2000w.pcd");
     pointsRef.value = points;
     scene.add(points);
   } catch (e) {
