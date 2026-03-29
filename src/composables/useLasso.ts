@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, ref, type Ref } from "vue";
+import { onMounted, onUnmounted, ref, watch, type Ref } from "vue";
 import { applyLassoSelection } from "../lib/applyLassoSelection";
 import type PcdViewer from "../components/PcdViewer.vue";
 
@@ -9,6 +9,9 @@ export function useLasso(
 ) {
   const isMouseDown = ref(false);
   const lassoToolSelected = ref(false);
+  watch(lassoToolSelected, (val) => {
+    console.log("lassoToolSelected changed:", val);
+  });
   const selectionComplete = ref(false);
   const points = ref<{ x: number; y: number }[]>([]);
 

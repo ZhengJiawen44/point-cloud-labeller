@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { PCDLoader } from "three/examples/jsm/Addons.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+const isLoading = ref(true);
 const container = ref<HTMLCanvasElement | null>(null);
 const pointsRef = ref<THREE.Points | null>(null);
 const cameraRef = ref<THREE.Camera | null>(null);
@@ -27,9 +28,10 @@ onMounted(async () => {
   let points: THREE.Points;
 
   try {
-    points = await loader.loadAsync("/kitti_2000w.pcd");
+    points = await loader.loadAsync("/0000.pcd");
     pointsRef.value = points;
     scene.add(points);
+    isLoading.value = false;
   } catch (e) {
     console.error("PCD load failed:", e);
   }
@@ -63,5 +65,23 @@ defineExpose({ pointsRef, cameraRef });
 </script>
 
 <template>
+  <div v-if="isLoading" class="loading">
+    <p>Loading point cloud...</p>
+  </div>
   <canvas ref="container"></canvas>
 </template>
+
+<style scoped>
+.loading {
+  position: fixed;
+  left: 50%;
+  bottom: 50%;
+  transform: translate(-50%, 50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  background: black;
+  z-index: 10;
+}
+</style>

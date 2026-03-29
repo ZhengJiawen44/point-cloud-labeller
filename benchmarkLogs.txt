@@ -1,9 +1,8 @@
 
 
-> my-vue-app@0.0.0 benchmark
-> npx tsx src/lib/benchmark.ts
-
-
+============================================================
+Benchmark run — Fri, 27 Mar 2026 09:12:10 GMT
+============================================================
  applyLassoSelection — 10,000 points
   avg: 2.40ms
   min: 2.11ms
@@ -29,10 +28,9 @@
   runs: 5
 
 
-> my-vue-app@0.0.0 benchmark
-> npx tsx src/lib/benchmark.ts
-
-
+============================================================
+Benchmark run — Fri, 27 Mar 2026 10:23:01 GMT
+============================================================
  applyLassoSelection — 10,000 points
   avg: 1.97ms
   min: 1.75ms
@@ -58,10 +56,9 @@
   runs: 5
 
 
-> my-vue-app@0.0.0 benchmark
-> npx tsx src/lib/benchmark.ts
-
-
+============================================================
+Benchmark run — Sat, 28 Mar 2026 16:23:45 GMT
+============================================================
  applyLassoSelection — 10,000 points
   avg: 2.08ms
   min: 1.78ms
@@ -88,9 +85,9 @@
 zhengjiawen@fedora ~/pointCloud (master)> 
 
 
-> my-vue-app@0.0.0 benchmark
-> npx tsx src/lib/benchmark.ts
-
+============================================================
+Benchmark run — Sat, 28 Mar 2026 16:43:16 GMT
+============================================================
 
  applyLassoSelection — 10,000 points
   avg: 1.94ms
@@ -117,9 +114,9 @@ zhengjiawen@fedora ~/pointCloud (master)>
   runs: 5
 
 
-> my-vue-app@0.0.0 benchmark
-> npx tsx src/lib/benchmark.ts
-
+============================================================
+Benchmark run — Sat, 28 Mar 2026 18:04:39 GMT
+============================================================
 
  applyLassoSelection — 10,000 points
   avg: 2.06ms
@@ -144,4 +141,60 @@ zhengjiawen@fedora ~/pointCloud (master)>
   min: 174.59ms
   max: 177.87ms
   runs: 5
-zhengjiawen@fedora ~/pointCloud (master)> 
+
+
+============================================================
+Benchmark run — Sun, 29 Mar 2026 03:36:29 GMT
+============================================================
+
+ applyLassoSelection — 10,000 points
+  avg: 4.53ms
+  min: 3.43ms
+  max: 6.06ms
+  runs: 5
+
+ applyLassoSelection — 100,000 points
+  avg: 15.06ms
+  min: 14.52ms
+  max: 15.78ms
+  runs: 5
+
+ applyLassoSelection — 500,000 points
+  avg: 74.36ms
+  min: 72.49ms
+  max: 75.87ms
+  runs: 5
+
+ applyLassoSelection — 1,000,000 points
+  avg: 175.87ms
+  min: 152.86ms
+  max: 197.04ms
+  runs: 5
+
+============================================================
+Benchmark run — Sun, 29 Mar 2026 03:49:08 GMT
+============================================================
+
+  [Sun, 29 Mar 2026 03:49:08 GMT] applyLassoSelection — 10,000 points
+  avg: 4.44ms
+  min: 3.85ms
+  max: 5.39ms
+  runs: 5
+
+  [Sun, 29 Mar 2026 03:49:08 GMT] applyLassoSelection — 100,000 points
+  avg: 15.10ms
+  min: 14.81ms
+  max: 15.76ms
+  runs: 5
+
+  [Sun, 29 Mar 2026 03:49:09 GMT] applyLassoSelection — 500,000 points
+  avg: 77.94ms
+  min: 73.07ms
+  max: 91.36ms
+  runs: 5
+
+  [Sun, 29 Mar 2026 03:49:19 GMT] applyLassoSelection — 10,000,000 points
+  avg: 1632.08ms
+  min: 1537.16ms
+  max: 1767.00ms
+  runs: 5

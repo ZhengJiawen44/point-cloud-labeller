@@ -1,10 +1,19 @@
 // @ts-ignore
 global.window = { innerWidth: 1920, innerHeight: 1080 };
 import * as THREE from "three";
+import * as fs from "fs";
+import * as path from "path";
 import {
   applyLassoSelection,
   resetLassoSelection,
 } from "./applyLassoSelection";
+
+const LOG_FILE = path.resolve(process.cwd(), "benchmarkLogs.txt");
+
+function log(msg: string) {
+  console.log(msg);
+  fs.appendFileSync(LOG_FILE, msg + "\n");
+}
 
 function makePoints(count: number): THREE.Points {
   const positions = new Float32Array(count * 3);
@@ -55,17 +64,22 @@ function benchmark(
   const avg = times.reduce((a, b) => a + b, 0) / times.length;
   const min = Math.min(...times);
   const max = Math.max(...times);
+  const utc = new Date().toUTCString();
 
-  console.log(`\n ${label}`);
-  console.log(`  avg: ${avg.toFixed(2)}ms`);
-  console.log(`  min: ${min.toFixed(2)}ms`);
-  console.log(`  max: ${max.toFixed(2)}ms`);
-  console.log(`  runs: ${iterations}`);
+  log(`\n  [${utc}] ${label}`);
+  log(`  avg: ${avg.toFixed(2)}ms`);
+  log(`  min: ${min.toFixed(2)}ms`);
+  log(`  max: ${max.toFixed(2)}ms`);
+  log(`  runs: ${iterations}`);
 }
 
 const POINT_COUNTS = [10_000, 100_000, 500_000, 1_000_000];
 const camera = makeCamera();
 const polygon = makeLassoPolygon();
+
+log(`\n${"=".repeat(60)}`);
+log(`Benchmark run — ${new Date().toUTCString()}`);
+log("=".repeat(60));
 
 for (const count of POINT_COUNTS) {
   const points = makePoints(count);

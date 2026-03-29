@@ -23,6 +23,7 @@ const {
       :selectionComplete="selectionComplete"
       @lassoToolSelectedResponse="handlelassoToolSelected"
       @cancel="handleCancel"
+      v-model:lassoToolSelected="lassoToolSelected"
     />
   </Toolbar>
   <canvas
