@@ -21,7 +21,6 @@ const {
 
 <template>
   <Toolbar>
-    <button>unClassified: {{ unclassifiedCount }}</button>
     <LassoTool
       v-model:lassoToolSelected="lassoToolSelected"
       :selectionComplete="selectionComplete"
@@ -35,4 +34,8 @@ const {
     :class="!lassoToolSelected && 'lasso-canvas-inactive'"
   />
   <PcdViewer ref="pcdViewer" />
+
+  <div class="stats">
+    <p>Un-Classified: {{ unclassifiedCount }} pts</p>
+  </div>
 </template>

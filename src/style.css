@@ -82,3 +82,14 @@ button:hover {
 .lasso-canvas-inactive {
   pointer-events: none;
 }
+
+.stats {
+  font-size: small;
+  background-color: #2c2c2c;
+  position: fixed;
+  bottom: 0px;
+  padding: 5px;
+  border-radius: 0px 10px 00px 0px;
+  color: rgb(202, 202, 202);
+  border: solid #595959 1px;
+}
