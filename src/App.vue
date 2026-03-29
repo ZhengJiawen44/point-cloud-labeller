@@ -15,11 +15,13 @@ const {
   selectionComplete,
   handleCancel,
   onSelectionConfirm,
+  unclassifiedCount,
 } = useLasso(canvasRef, pcdViewer, lassoSelection);
 </script>
 
 <template>
   <Toolbar>
+    <button>unClassified: {{ unclassifiedCount }}</button>
     <LassoTool
       v-model:lassoToolSelected="lassoToolSelected"
       :selectionComplete="selectionComplete"

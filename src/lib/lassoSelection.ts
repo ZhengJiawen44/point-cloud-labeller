@@ -89,22 +89,22 @@ export class LassoSelection {
     this.applyColors(points, colors);
   }
 
-  confirmSelection(points: THREE.Points) {
-    if (!this.visibleMask) return;
-
-    const colors = new Float32Array(this.count * 3).fill(1); // everything white first
-
+  confirmSelection(points: THREE.Points): number {
+    if (!this.visibleMask) return 0;
+    let newly = 0;
+    const colors = new Float32Array(this.count * 3).fill(1);
     for (let i = 0; i < this.count; i++) {
       if (this.visibleMask[i] === 1) {
         const i3 = i * 3;
-        colors[i3] = 0; // green
+        colors[i3] = 1;
         colors[i3 + 1] = 1;
         colors[i3 + 2] = 0;
+        newly++;
       }
     }
-
     this.applyColors(points, colors);
-    this.visibleMask = null; // reset after confirmation
+    this.visibleMask = null;
+    return newly;
   }
 
   reset(points: THREE.Points) {

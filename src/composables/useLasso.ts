@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, ref, type Ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, type Ref } from "vue";
 
 import type PcdViewer from "../components/PcdViewer.vue";
 import type { LassoSelection } from "../lib/lassoSelection";
@@ -12,6 +12,13 @@ export function useLasso(
   const lassoToolSelected = ref(false);
   const selectionComplete = ref(false);
   const points = ref<{ x: number; y: number }[]>([]);
+  const classifiedCount = ref(0);
+
+  const unclassifiedCount = computed(() => {
+    const total =
+      pcdViewer.value?.pointsRef?.geometry.attributes.position.count ?? 0;
+    return total - classifiedCount.value;
+  });
 
   function handlelassoToolSelected(val: boolean) {
     lassoToolSelected.value = val;
@@ -76,7 +83,7 @@ export function useLasso(
   function onSelectionConfirm() {
     const points3D = pcdViewer.value?.pointsRef;
     if (!points3D) return;
-    lassoSelection.confirmSelection(points3D);
+    classifiedCount.value += lassoSelection.confirmSelection(points3D);
     selectionComplete.value = false;
   }
 
@@ -117,5 +124,6 @@ export function useLasso(
     handlelassoToolSelected,
     handleCancel,
     onSelectionConfirm,
+    unclassifiedCount,
   };
 }
