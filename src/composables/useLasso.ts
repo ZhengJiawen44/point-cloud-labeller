@@ -58,7 +58,7 @@ export function useLasso(
   }
 
   function onDragEnd() {
-    if (!lassoToolSelected.value) return;
+    if (!lassoToolSelected.value || !isMouseDown.value) return;
     const ctx = canvasRef.value?.getContext("2d");
     if (!ctx || !canvasRef.value) return;
 

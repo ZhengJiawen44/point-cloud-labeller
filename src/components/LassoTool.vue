@@ -1,19 +1,16 @@
 <script setup lang="ts">
-const props = defineProps({
-  lassoToolSelected: Boolean,
-  selectionComplete: Boolean,
-});
-const emit = defineEmits(["lassoToolSelectedResponse", "cancel"]);
+const props = defineProps<{
+  lassoToolSelected: boolean;
+  selectionComplete: boolean;
+}>();
 
-function handleLassoClick() {
-  emit("lassoToolSelectedResponse", !props.lassoToolSelected);
-}
+const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
 </script>
 
 <template>
   <button
-    @click="handleLassoClick"
-    :class="lassoToolSelected == true && 'active'"
+    @click="emit('update:lassoToolSelected', !props.lassoToolSelected)"
+    :class="props.lassoToolSelected && 'active'"
   >
     <img
       src="/lasso.svg"
@@ -24,7 +21,7 @@ function handleLassoClick() {
     />
     Lasso
   </button>
-  <button v-if="selectionComplete" class="confirm-btn">
+  <button v-if="props.selectionComplete" class="confirm-btn">
     <img
       src="/check.svg"
       alt="confirm"
@@ -33,7 +30,11 @@ function handleLassoClick() {
       height="15"
     />
   </button>
-  <button v-if="selectionComplete" class="cancel-btn" @click="emit('cancel')">
+  <button
+    v-if="props.selectionComplete"
+    class="cancel-btn"
+    @click="emit('cancel')"
+  >
     <img
       src="/x.svg"
       alt="cancel"
