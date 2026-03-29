@@ -4,14 +4,18 @@ import Toolbar from "./components/Toolbar.vue";
 import { useLasso } from "./composables/useLasso";
 import LassoTool from "./components/LassoTool.vue";
 import PcdViewer from "./components/PcdViewer.vue";
+import { LassoSelection } from "./lib/lassoSelection";
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const pcdViewer = ref<InstanceType<typeof PcdViewer> | null>(null);
+const lassoSelection = new LassoSelection();
 
-const { lassoToolSelected, selectionComplete, handleCancel } = useLasso(
-  canvasRef,
-  pcdViewer,
-);
+const {
+  lassoToolSelected,
+  selectionComplete,
+  handleCancel,
+  onSelectionConfirm,
+} = useLasso(canvasRef, pcdViewer, lassoSelection);
 </script>
 
 <template>
@@ -19,6 +23,7 @@ const { lassoToolSelected, selectionComplete, handleCancel } = useLasso(
     <LassoTool
       v-model:lassoToolSelected="lassoToolSelected"
       :selectionComplete="selectionComplete"
+      :onSelectionConfirm="onSelectionConfirm"
       @cancel="handleCancel"
     />
   </Toolbar>

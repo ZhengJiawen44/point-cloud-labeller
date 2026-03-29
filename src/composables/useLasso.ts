@@ -1,17 +1,15 @@
-import { onMounted, onUnmounted, ref, watch, type Ref } from "vue";
-import { applyLassoSelection } from "../lib/applyLassoSelection";
-import type PcdViewer from "../components/PcdViewer.vue";
+import { onMounted, onUnmounted, ref, type Ref } from "vue";
 
-import * as THREE from "three";
+import type PcdViewer from "../components/PcdViewer.vue";
+import type { LassoSelection } from "../lib/lassoSelection";
+
 export function useLasso(
   canvasRef: Ref<HTMLCanvasElement | null>,
   pcdViewer: Ref<InstanceType<typeof PcdViewer> | null>,
+  lassoSelection: LassoSelection,
 ) {
   const isMouseDown = ref(false);
   const lassoToolSelected = ref(false);
-  watch(lassoToolSelected, (val) => {
-    console.log("lassoToolSelected changed:", val);
-  });
   const selectionComplete = ref(false);
   const points = ref<{ x: number; y: number }[]>([]);
 
@@ -66,7 +64,7 @@ export function useLasso(
     const camera = pcdViewer.value?.cameraRef;
 
     if (points3D && camera) {
-      applyLassoSelection(points3D, camera, points.value);
+      lassoSelection.applyLasso(points3D, camera, points.value);
     }
 
     ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
@@ -75,9 +73,18 @@ export function useLasso(
     lassoToolSelected.value = false;
   }
 
+  function onSelectionConfirm() {
+    const points3D = pcdViewer.value?.pointsRef;
+    if (!points3D) return;
+    lassoSelection.confirmSelection(points3D);
+    selectionComplete.value = false;
+  }
+
   function handleCancel() {
     const ctx = canvasRef.value?.getContext("2d");
     if (!ctx || !canvasRef.value) return;
+    const points3D = pcdViewer.value?.pointsRef;
+    if (points3D) lassoSelection.reset(points3D);
     ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
     selectionComplete.value = false;
     lassoToolSelected.value = false;
@@ -109,5 +116,6 @@ export function useLasso(
     points,
     handlelassoToolSelected,
     handleCancel,
+    onSelectionConfirm,
   };
 }

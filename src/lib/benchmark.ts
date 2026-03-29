@@ -3,10 +3,7 @@ global.window = { innerWidth: 1920, innerHeight: 1080 };
 import * as THREE from "three";
 import * as fs from "fs";
 import * as path from "path";
-import {
-  applyLassoSelection,
-  resetLassoSelection,
-} from "./applyLassoSelection";
+import { applyLassoSelection, resetLassoSelection } from "./lassoSelection";
 
 const LOG_FILE = path.resolve(process.cwd(), "benchmarkLogs.txt");
 

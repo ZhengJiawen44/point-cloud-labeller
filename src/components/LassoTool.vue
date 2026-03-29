@@ -2,6 +2,7 @@
 const props = defineProps<{
   lassoToolSelected: boolean;
   selectionComplete: boolean;
+  onSelectionConfirm: () => void;
 }>();
 
 const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
@@ -21,7 +22,11 @@ const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
     />
     Lasso
   </button>
-  <button v-if="props.selectionComplete" class="confirm-btn">
+  <button
+    v-if="props.selectionComplete"
+    class="confirm-btn"
+    @click="onSelectionConfirm"
+  >
     <img
       src="/check.svg"
       alt="confirm"
