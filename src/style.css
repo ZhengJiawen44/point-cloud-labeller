@@ -1,6 +1,8 @@
 body {
   background-color: black;
   margin: 0;
+  color: white;
+  font-family: monospace;
 }
 
 h1,
@@ -31,8 +33,15 @@ h2 {
 p {
   margin: 0;
 }
-
-button {
+code {
+  background: #000000;
+  padding: 2px 4px !important;
+  border-radius: 5px;
+  font-size: large;
+}
+.toolbar-item {
+  all: unset;
+  font-size: large;
   background-color: transparent;
   color: white;
   border: 0px;
@@ -43,7 +52,7 @@ button {
   justify-content: center;
   align-items: center;
 }
-button:hover {
+.toolbar-item:hover {
   background-color: #545454;
   cursor: pointer;
 }

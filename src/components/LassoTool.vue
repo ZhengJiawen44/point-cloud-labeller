@@ -10,6 +10,7 @@ const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
 
 <template>
   <button
+    class="toolbar-item"
     @click="emit('update:lassoToolSelected', !props.lassoToolSelected)"
     :class="props.lassoToolSelected && 'active'"
   >
@@ -24,7 +25,7 @@ const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
   </button>
   <button
     v-if="props.selectionComplete"
-    class="confirm-btn"
+    class="confirm-btn toolbar-item"
     @click="onSelectionConfirm"
   >
     <img
@@ -37,7 +38,7 @@ const emit = defineEmits(["update:lassoToolSelected", "cancel"]);
   </button>
   <button
     v-if="props.selectionComplete"
-    class="cancel-btn"
+    class="cancel-btn toolbar-item"
     @click="emit('cancel')"
   >
     <img
