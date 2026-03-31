@@ -40,7 +40,7 @@ function select(f: string) {
         v-for="f in files"
         :key="f"
         :class="f === props.selectedFile && 'active'"
-        class="toolbar-item"
+        class="toolbar-item dropdown-item"
         @click="select(f)"
       >
         {{ f.replace("/", "") }}
@@ -56,7 +56,9 @@ function select(f: string) {
 .active {
   background-color: #545454;
 }
-
+.dropdown-item {
+  justify-content: start;
+}
 .dropdown {
   width: fit-content;
   position: absolute;

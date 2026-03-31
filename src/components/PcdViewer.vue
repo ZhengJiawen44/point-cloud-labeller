@@ -13,9 +13,48 @@ const cameraRef = ref<THREE.Camera | null>(null);
 
 let renderer: THREE.WebGLRenderer;
 let scene: THREE.Scene;
+let controls: OrbitControls;
 let loader: PCDLoader;
 let latestPath = "";
 let onResize: () => void;
+
+/**
+ * Reframes the camera so the entire point cloud is visible, regardless of
+ * where the user was looking before.  Uses the geometry bounding sphere so
+ * the cloud always fills a comfortable portion of the viewport.
+ */
+function resetCamera(points: THREE.Points) {
+  const camera = cameraRef.value as THREE.PerspectiveCamera | null;
+  if (!camera) return;
+
+  // Compute world-space bounding box → center + sphere radius
+  points.geometry.computeBoundingBox();
+  points.geometry.computeBoundingSphere();
+
+  const box = points.geometry.boundingBox!;
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  // Transform center into world space (handles any matrixWorld offset)
+  center.applyMatrix4(points.matrixWorld);
+
+  const sphere = points.geometry.boundingSphere!;
+  const radius = sphere.radius;
+
+  // Distance needed to fit the sphere in the FOV with a small padding factor
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const distance = (radius / Math.sin(fovRad / 2)) * 1.2;
+
+  // Place the camera directly in front of the center, reset up-vector
+  camera.position.set(center.x, center.y, center.z + distance);
+  camera.up.set(0, 1, 0);
+  camera.near = distance * 0.001;
+  camera.far = distance * 100;
+  camera.updateProjectionMatrix();
+
+  // Aim OrbitControls at the cloud center so pan/rotate feel natural
+  controls.target.copy(center);
+  controls.update();
+}
 
 async function loadPcd(path: string) {
   isLoading.value = true;
@@ -35,6 +74,7 @@ async function loadPcd(path: string) {
     if (path !== latestPath) return;
     pointsRef.value = points;
     scene.add(points);
+    resetCamera(points); // ← reframe every time a file loads
   } catch (e) {
     console.error("PCD load failed:", e);
   } finally {
@@ -57,13 +97,10 @@ onMounted(async () => {
   );
   cameraRef.value = camera;
 
-  const controls = new OrbitControls(camera, container.value);
-
+  controls = new OrbitControls(camera, container.value);
   renderer.setSize(window.innerWidth, window.innerHeight);
-  camera.position.z = 5;
 
   await loadPcd(props.file);
-
   watch(() => props.file, loadPcd);
 
   function render() {
@@ -91,7 +128,7 @@ defineExpose({ pointsRef, cameraRef });
 
 <template>
   <div v-if="isLoading" class="loading">
-    <p>Loading point cloud...</p>
+    <p>Loading point cloud…</p>
   </div>
   <canvas ref="container"></canvas>
 </template>

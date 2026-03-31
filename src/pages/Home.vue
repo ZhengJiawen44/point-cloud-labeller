@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// src/views/Home.vue
 import { ref } from "vue";
 import Toolbar from "../components/Toolbar.vue";
 import { useLasso } from "../composables/useLasso";
@@ -7,11 +8,16 @@ import PcdViewer from "../components/PcdViewer.vue";
 import { LassoSelection } from "../lib/lassoSelection";
 import Stats from "../components/Stats.vue";
 import FileSelector from "../components/FileSelector.vue";
+import DebugLog from "../components/DebugLog.vue";
+import { useDebugLog } from "../composables/useDebugLog";
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const pcdViewer = ref<InstanceType<typeof PcdViewer> | null>(null);
 const selectedFile = ref("/0000.pcd");
-const lassoSelection = new LassoSelection();
+
+// Grab the logger and hand it straight into LassoSelection
+const { log } = useDebugLog();
+const lassoSelection = new LassoSelection(log);
 
 const {
   lassoToolSelected,
@@ -25,8 +31,8 @@ const {
 <template>
   <Toolbar>
     <nav>
-      <RouterLink to="/docs"
-        ><div class="toolbar-item">
+      <RouterLink to="/docs">
+        <div class="toolbar-item">
           <img
             src="/book-open.svg"
             alt="Files"
@@ -45,11 +51,16 @@ const {
       @cancel="handleCancel"
     />
   </Toolbar>
+
   <canvas
     ref="canvasRef"
     class="lasso-canvas"
     :class="!lassoToolSelected && 'lasso-canvas-inactive'"
   />
+
   <PcdViewer ref="pcdViewer" :file="selectedFile" />
   <Stats :unclassifiedCount="unclassifiedCount" />
+
+  <!-- Fixed to bottom-left, z-index 9999, collapsible -->
+  <DebugLog />
 </template>

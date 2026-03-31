@@ -1,5 +1,4 @@
 import { computed, onMounted, onUnmounted, ref, type Ref } from "vue";
-
 import type PcdViewer from "../components/PcdViewer.vue";
 import type { LassoSelection } from "../lib/lassoSelection";
 
@@ -23,6 +22,7 @@ export function useLasso(
   function handlelassoToolSelected(val: boolean) {
     lassoToolSelected.value = val;
   }
+
   function redraw() {
     const ctx = canvasRef.value?.getContext("2d");
     if (!ctx || !canvasRef.value || points.value.length < 2) return;
@@ -37,6 +37,7 @@ export function useLasso(
     ctx.closePath();
     ctx.stroke();
   }
+
   function onBrowserWindowResize() {
     if (!canvasRef.value) return;
     canvasRef.value.width = window.innerWidth;
@@ -56,13 +57,16 @@ export function useLasso(
       return;
     const ctx = canvasRef.value.getContext("2d");
     if (!ctx) return;
-
     points.value.push({ x: e.clientX, y: e.clientY });
     redraw();
     ctx.stroke();
   }
 
-  function onDragEnd() {
+  /**
+   * applyLasso is now async — we await it so the UI can reflect the "computing"
+   * state (e.g. a spinner) before selectionComplete flips to true.
+   */
+  async function onDragEnd() {
     if (!lassoToolSelected.value || !isMouseDown.value) return;
     const ctx = canvasRef.value?.getContext("2d");
     if (!ctx || !canvasRef.value) return;
@@ -70,14 +74,17 @@ export function useLasso(
     const points3D = pcdViewer.value?.pointsRef;
     const camera = pcdViewer.value?.cameraRef;
 
+    isMouseDown.value = false;
+    lassoToolSelected.value = false;
+
     if (points3D && camera) {
-      lassoSelection.applyLasso(points3D, camera, points.value);
+      // applyLasso now returns a Promise — await so workers finish before we
+      // show the confirm button.
+      await lassoSelection.applyLasso(points3D, camera, points.value);
     }
 
     ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
-    isMouseDown.value = false;
     selectionComplete.value = true;
-    lassoToolSelected.value = false;
   }
 
   function onSelectionConfirm() {
@@ -103,7 +110,6 @@ export function useLasso(
     if (!canvas) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-
     window.addEventListener("resize", onBrowserWindowResize);
     document.addEventListener("mousemove", onDrag);
     document.addEventListener("mousedown", onDragStart);
@@ -115,6 +121,8 @@ export function useLasso(
     document.removeEventListener("mousemove", onDrag);
     document.removeEventListener("mousedown", onDragStart);
     document.removeEventListener("mouseup", onDragEnd);
+    // Terminate the worker pool when the component unmounts
+    lassoSelection.dispose();
   });
 
   return {

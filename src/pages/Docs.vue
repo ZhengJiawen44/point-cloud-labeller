@@ -143,6 +143,43 @@ const sections = [
 
         <div class="opt-list">
           <div class="opt-card">
+            <h4>Parallel processing with Web Workers + SharedArrayBuffer</h4>
+            <p>
+              The point-in-polygon test for each lasso operation was moved off
+              the main thread into a pool of Web Workers. The position data is
+              written once into a
+              <code>SharedArrayBuffer</code> and shared — not copied — across
+              all workers, eliminating the serialization cost that would
+              otherwise dominate on large clouds. Each worker receives a
+              non-overlapping <code>[start, end]</code> index range and writes
+              its color and mask results into two additional shared buffers. The
+              main thread awaits all workers via <code>Promise.all</code> and
+              applies the color attribute once everything is done.
+            </p>
+
+            <p>
+              The pool size is capped at
+              <code>min(hardwareConcurrency, 8)</code>. Workers are spawned once
+              at construction time and reused across lasso operations, so there
+              is no thread-spawn overhead per gesture. The position
+              <code>SharedArrayBuffer</code> is also reused between operations
+              as long as the loaded geometry has not changed, a same-reference
+              check on the underlying <code>Float32Array</code> avoids redundant
+              memory copies when the user draws multiple lassos on the same
+              file.
+            </p>
+            <p>
+              <code>SharedArrayBuffer</code> requires the page to be
+              cross-origin isolated. Two HTTP response headers are needed:
+            </p>
+
+            <span>Required headers</span>
+            <code>Cross-Origin-Opener-Policy: same-origin</code>
+            <code>Cross-Origin-Embedder-Policy: require-corp</code>
+          </div>
+        </div>
+        <div class="opt-list">
+          <div class="opt-card">
             <h4>Uint8Array over Set</h4>
             <p>
               Replaced <code>Set&lt;number&gt;</code> with
@@ -231,32 +268,7 @@ const sections = [
         </p>
 
         <div class="future-grid">
-          <div class="future-card priority-high">
-            <div class="priority-tag">High Impact</div>
-            <h4>Web Worker Offloading</h4>
-            <p>
-              The entire <code>applyLasso</code> loop runs on the main thread,
-              freezing the UI for large point clouds. Moving it to a Web Worker
-              would allow the UI to remain interactive during computation. The
-              position array can be transferred (not copied) via
-              <code>SharedArrayBuffer</code> for zero-copy transfer.
-            </p>
-          </div>
-
-          <div class="future-card priority-high">
-            <div class="priority-tag">High Impact</div>
-            <h4>Spatial Indexing (BVH)</h4>
-            <p>
-              A Bounding Volume Hierarchy built over the projected 2D points
-              would allow the algorithm to skip entire spatial regions rather
-              than testing every point. The <code>three-mesh-bvh</code> library
-              demonstrates this approach and achieves sub-millisecond selection
-              even on dense meshes.
-            </p>
-          </div>
-
           <div class="future-card priority-med">
-            <div class="priority-tag">Medium Impact</div>
             <h4>GPU-Based Selection</h4>
             <p>
               Render point IDs into an offscreen framebuffer using a custom
@@ -267,7 +279,6 @@ const sections = [
           </div>
 
           <div class="future-card priority-med">
-            <div class="priority-tag">Medium Impact</div>
             <h4>Point Cloud Downsampling</h4>
             <p>
               For very large files, a level-of-detail strategy could display
@@ -278,24 +289,12 @@ const sections = [
           </div>
 
           <div class="future-card priority-low">
-            <div class="priority-tag">Low Impact</div>
-            <h4>SIMD via WASM</h4>
-            <p>
-              The inner projection loop is embarrassingly parallel and maps
-              naturally to SIMD (Single Instruction Multiple Data) operations. A
-              WebAssembly module with SIMD intrinsics could process 4-8 points
-              per clock cycle instead of one.
-            </p>
-          </div>
-
-          <div class="future-card priority-low">
-            <div class="priority-tag">Low Impact</div>
             <h4>Multi-class Label Support</h4>
             <p>
               Currently selections are single-class (yellow). Extending
               <code>LassoSelection</code> to support multiple named classes with
               distinct colors, undo/redo history, and export to standard
-              annotation formats (e.g. semantic3d, nuScenes).
+              annotation formats.
             </p>
           </div>
         </div>
