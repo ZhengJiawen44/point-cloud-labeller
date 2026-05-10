@@ -74,7 +74,7 @@ async function loadPcd(path: string) {
     if (path !== latestPath) return;
     pointsRef.value = points;
     scene.add(points);
-    resetCamera(points); // ← reframe every time a file loads
+    resetCamera(points); // reframe every time a file loads
   } catch (e) {
     console.error("PCD load failed:", e);
   } finally {

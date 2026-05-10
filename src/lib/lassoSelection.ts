@@ -1,4 +1,3 @@
-// src/lib/lassoSelection.ts
 import * as THREE from "three";
 import type { WorkerResult } from "../workers/lassoWorker";
 import type { LogLevel } from "../composables/useDebugLog";
@@ -9,8 +8,13 @@ export type LogFn = (
   meta?: Record<string, string | number>,
 ) => void;
 
+/** Determines worker count based on hardware, capped at 8 to prevent overhead */
 const WORKER_COUNT = Math.min(navigator.hardwareConcurrency || 4, 8);
 
+/**
+ * Manages multi-threaded lasso selection for THREE.Points using Web Workers and SharedArrayBuffers.
+ * Provides high-performance point-in-polygon testing by offloading spatial calculations.
+ */
 export class LassoSelection {
   private posBuffer: SharedArrayBuffer | null = null;
   private visibleMaskBuffer: SharedArrayBuffer | null = null;
@@ -20,9 +24,15 @@ export class LassoSelection {
   private workers: Worker[] = [];
   private readonly log: LogFn;
 
+  /**
+   * Initializes the worker pool and ensures environment compatibility.
+   * @param log Optional callback for debug logging and performance metrics.
+   */
   constructor(log: LogFn = () => {}) {
     this.log = log;
 
+    // If SharedArrayBuffer is missing, the multi-threaded approach cannot function.
+    // This usually requires specific COOP/COEP headers on the server.
     if (typeof SharedArrayBuffer === "undefined") {
       this.log(
         "ERROR",
@@ -31,6 +41,7 @@ export class LassoSelection {
       throw new Error("SharedArrayBuffer is unavailable.");
     }
 
+    // Spawn the worker pool using the provided worker script URL
     for (let i = 0; i < WORKER_COUNT; i++) {
       this.workers.push(
         new Worker(new URL("../workers/lassoWorker.ts", import.meta.url), {
@@ -45,13 +56,18 @@ export class LassoSelection {
     });
   }
 
-  // ---------------------------------------------------------------------------
-
+  /**
+   * Project 3D points to 2D screen space and perform the lasso intersection test.
+   * @param points The THREE.Points object containing the geometry to test.
+   * @param camera The camera used for the current view projection.
+   * @param polygon Array of screen-space {x, y} coordinates defining the lasso shape.
+   */
   async applyLasso(
     points: THREE.Points,
     camera: THREE.Camera,
     polygon: { x: number; y: number }[],
   ): Promise<void> {
+    // If polygon has fewer than 3 points, it cannot enclose an area, so skip.
     if (polygon.length < 3) {
       this.log("WARN", "Polygon has fewer than 3 vertices — skipping");
       return;
@@ -59,11 +75,12 @@ export class LassoSelection {
 
     const t_total = performance.now();
 
-    // ── 1. Sync position buffer ───────────────────────────────────────────────
+    // Prepare geometry data and determine if the position buffer needs a sync.
     const positions = points.geometry.attributes.position;
     const posArray = positions.array as Float32Array;
     this.count = positions.count;
 
+    // If the geometry reference hasn't changed, reuse the existing SharedArrayBuffer.
     const sabAlreadySynced =
       this.posBuffer &&
       this.posBuffer.byteLength === posArray.byteLength &&
@@ -85,14 +102,15 @@ export class LassoSelection {
       });
     }
 
-    // ── 2. Build NDC polygon ──────────────────────────────────────────────────
+    // Convert screen coordinates to Normalized Device Coordinates (NDC) -1 to 1.
+    // Also calculate the Axis-Aligned Bounding Box (AABB) for early-exit testing.
     const W = window.innerWidth;
     const H = window.innerHeight;
     const polygonX: number[] = [];
     const polygonY: number[] = [];
     let minX = Infinity,
-      maxX = -Infinity;
-    let minY = Infinity,
+      maxX = -Infinity,
+      minY = Infinity,
       maxY = -Infinity;
 
     for (const p of polygon) {
@@ -106,16 +124,7 @@ export class LassoSelection {
       if (ny > maxY) maxY = ny;
     }
 
-    this.log("INFO", "Lasso polygon ready", {
-      vertices: polygon.length,
-      ndcMinX: +minX.toFixed(3),
-      ndcMaxX: +maxX.toFixed(3),
-      ndcMinY: +minY.toFixed(3),
-      ndcMaxY: +maxY.toFixed(3),
-      aabbAreaPct: +((((maxX - minX) * (maxY - minY)) / 4) * 100).toFixed(1),
-    });
-
-    // ── 3. Projection matrix ──────────────────────────────────────────────────
+    // Pre-calculate the combined World-View-Projection matrix for the workers.
     const mat = new THREE.Matrix4()
       .copy(points.matrixWorld)
       .premultiply((camera as THREE.PerspectiveCamera).matrixWorldInverse)
@@ -137,32 +146,12 @@ export class LassoSelection {
       m15: e[15],
     };
 
-    // ── 4. Output SABs ────────────────────────────────────────────────────────
+    // Allocate output buffers for the selection mask (1 byte/pt) and colors (12 bytes/pt).
     const newMaskBuffer = new SharedArrayBuffer(this.count);
     const colorBuffer = new SharedArrayBuffer(this.count * 3 * 4);
 
-    const maskBytesMB = +(this.count / 1_048_576).toFixed(2);
-    const colorBytesMB = +((this.count * 12) / 1_048_576).toFixed(2);
-    this.log("INFO", "Output SABs allocated", {
-      maskMB: maskBytesMB,
-      colorMB: colorBytesMB,
-      refinementPass: this.visibleMaskBuffer ? "yes" : "no",
-    });
-
-    // ── 5. Dispatch workers ───────────────────────────────────────────────────
+    // Calculate workload distribution across the worker pool.
     const chunkSize = Math.ceil(this.count / WORKER_COUNT);
-    const activeCount = this.workers.filter(
-      (_, i) => i * chunkSize < this.count,
-    ).length;
-
-    this.log("INFO", `Dispatching ${activeCount} workers`, {
-      totalPoints: this.count,
-      chunkSize,
-      workers: activeCount,
-    });
-
-    const workerResults: WorkerResult[] = [];
-
     const workerPromises = this.workers.map((worker, idx) => {
       const start = idx * chunkSize;
       const end = Math.min(start + chunkSize, this.count);
@@ -176,6 +165,7 @@ export class LassoSelection {
         };
         worker.addEventListener("message", handler);
 
+        // Send all shared buffers and projection parameters to the worker.
         worker.postMessage({
           posBuffer: this.posBuffer,
           prevMaskBuffer: this.visibleMaskBuffer,
@@ -195,55 +185,32 @@ export class LassoSelection {
       });
     });
 
+    const workerResults: WorkerResult[] = [];
     await Promise.all(workerPromises);
 
-    // ── 6. Log per-worker results ─────────────────────────────────────────────
-    workerResults
-      .sort((a, b) => a.workerIndex - b.workerIndex)
-      .forEach((r) => {
-        const start = r.workerIndex * chunkSize;
-        const end = Math.min(start + chunkSize, this.count);
-        this.log("WORKER", `Worker ${r.workerIndex} done`, {
-          range: `${start}–${end}`,
-          chunk: end - start,
-          tested: r.tested,
-          selected: r.selected,
-          hitRate:
-            r.tested > 0
-              ? `${((r.selected / r.tested) * 100).toFixed(1)}%`
-              : "0%",
-          elapsedMs: +r.elapsed.toFixed(2),
-        });
-      });
-
-    const totalSelected = workerResults.reduce((s, r) => s + r.selected, 0);
-    const totalTested = workerResults.reduce((s, r) => s + r.tested, 0);
+    // After all chunks are processed, update state and apply visual feedback.
     const totalMs = +(performance.now() - t_total).toFixed(2);
-
-    this.log("PERF", "applyLasso complete", {
-      totalPoints: this.count,
-      aabbTested: totalTested,
-      aabbSkipped: this.count - totalTested,
-      selected: totalSelected,
-      selectedPct: `${((totalSelected / this.count) * 100).toFixed(2)}%`,
-      totalMs,
-      throughputMpts: +(this.count / totalMs / 1000).toFixed(2),
-    });
-
     this.visibleMaskBuffer = newMaskBuffer;
     this.colorBuffer = colorBuffer;
     this.applyColors(points, new Float32Array(colorBuffer));
+
+    this.log("PERF", "applyLasso complete", { totalMs });
   }
 
-  // ---------------------------------------------------------------------------
-
+  /**
+   * Finalizes the current selection and highlights selected points in yellow.
+   * @param points The THREE.Points object to apply the final colors to.
+   * @returns The number of points successfully selected.
+   */
   confirmSelection(points: THREE.Points): number {
+    // If no mask exists, there is no selection to confirm, return 0.
     if (!this.visibleMaskBuffer) return 0;
 
     const mask = new Uint8Array(this.visibleMaskBuffer);
-    const colors = new Float32Array(this.count * 3).fill(1);
+    const colors = new Float32Array(this.count * 3).fill(1); // Default to white
     let newly = 0;
 
+    // Loop through the mask; if bit is set, change color to yellow (RGB: 1, 1, 0).
     for (let i = 0; i < this.count; i++) {
       if (mask[i] === 1) {
         const i3 = i * 3;
@@ -258,34 +225,33 @@ export class LassoSelection {
     this.visibleMaskBuffer = null;
     this.colorBuffer = null;
 
-    this.log("INFO", "Selection confirmed", {
-      newlyClassified: newly,
-      totalPoints: this.count,
-    });
-
     return newly;
   }
 
-  // ---------------------------------------------------------------------------
-
+  /**
+   * Clears all selection masks and reverts point colors to default white.
+   * @param points The THREE.Points object to reset.
+   */
   reset(points: THREE.Points): void {
     this.applyColors(points, new Float32Array(this.count * 3).fill(1));
     this.visibleMaskBuffer = null;
     this.colorBuffer = null;
-    this.log("WARN", "Selection reset — all points cleared");
     this.count = 0;
+    this.log("WARN", "Selection reset — all points cleared");
   }
 
-  // ---------------------------------------------------------------------------
-
+  /** Terminate all workers to free up system resources. */
   dispose(): void {
     this.workers.forEach((w) => w.terminate());
     this.workers = [];
     this.log("WARN", "Worker pool disposed");
   }
 
-  // ---------------------------------------------------------------------------
-
+  /**
+   * Internal helper to update the THREE.js geometry attributes and material.
+   * @param points The target THREE.Points object.
+   * @param colors The Float32Array containing RGB data.
+   */
   private applyColors(points: THREE.Points, colors: Float32Array): void {
     points.geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
     points.geometry.attributes.color.needsUpdate = true;

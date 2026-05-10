@@ -60,7 +60,5 @@ const {
 
   <PcdViewer ref="pcdViewer" :file="selectedFile" />
   <Stats :unclassifiedCount="unclassifiedCount" />
-
-  <!-- Fixed to bottom-left, z-index 9999, collapsible -->
   <DebugLog />
 </template>
