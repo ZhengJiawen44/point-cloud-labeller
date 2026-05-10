@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 kitti_2000w.pcd
+public
 node_modules
 dist
 dist-ssr
